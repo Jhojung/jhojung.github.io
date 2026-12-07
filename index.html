@@ -40,6 +40,7 @@
             line-height: 1.5;
             color: var(--text-color);
             background-color: var(--bg-color);
+            overflow-wrap: break-word;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
@@ -60,7 +61,7 @@
             color: var(--text-color);
             font-family: inherit;
             font-size: 13px;
-            padding: 3px 10px;
+            padding: 4px 10px;
             cursor: pointer;
         }
 
@@ -75,10 +76,9 @@
             margin-bottom: 24px;
         }
 
-        .profile-photo {
-            width: 115px;
-            height: 150px;
-            object-fit: cover;
+        header.profile-header img {
+            width: 120px;
+            height: auto;
             flex-shrink: 0;
         }
 
@@ -150,10 +150,28 @@
             top: 0;
         }
 
-        @media (max-width: 680px) {
+        @media (max-width: 768px) {
             body {
-                margin: 24px auto 28px auto;
-                padding: 0 20px;
+                margin: 20px auto 32px auto;
+                padding: 0 18px;
+            }
+
+            #theme-toggle {
+                padding: 6px 12px;
+            }
+
+            header.profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .profile-info h1 {
+                font-size: 24px;
+            }
+
+            .entry {
+                margin-bottom: 14px;
             }
 
             .row {
@@ -165,6 +183,10 @@
                 text-align: left;
                 white-space: normal;
             }
+
+            ul.cv-list li {
+                margin-bottom: 6px;
+            }
         }
     </style>
 </head>
@@ -172,7 +194,7 @@
 <body>
 
     <div class="theme-toggle-wrap">
-        <button id="theme-toggle" type="button" aria-label="Toggle color theme">Night Mode</button>
+        <button id="theme-toggle" type="button" aria-label="Toggle color theme">Change Theme</button>
     </div>
 
     <header class="profile-header">
@@ -386,23 +408,14 @@
         const toggleBtn = document.getElementById('theme-toggle');
         const root = document.documentElement;
 
-        if (root.getAttribute('data-theme') === 'dark') {
-            toggleBtn.textContent = 'Change Theme';
-        }
-        else {
-            toggleBtn.textContent = 'Change Theme';
-        }
-
         toggleBtn.addEventListener('click', () => {
             const isDark = root.getAttribute('data-theme') === 'dark';
             if (isDark) {
                 root.removeAttribute('data-theme');
                 localStorage.setItem('theme', 'light');
-                toggleBtn.textContent = 'Change Theme';
             } else {
                 root.setAttribute('data-theme', 'dark');
                 localStorage.setItem('theme', 'dark');
-                toggleBtn.textContent = 'Change Theme';
             }
         });
     </script>
