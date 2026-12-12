@@ -364,24 +364,25 @@
   .pin-stem { width: 2.5px; height: 15px; background: #1E232A; }
   .pin-dot { width: 6px; height: 6px; border-radius: 50%; background: #1E232A; margin-top: -2px; }
 
-  /* Pickup Pin + Taxi Car Directly Underneath Stem Tip (Matching Screenshot) */
+  /* Pickup Pin + Road-Aligned Taxi Car (Rotated & Zoom-Scaled to Road) */
   .pickup-anchor {
     position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
+    width: 0; height: 0;
     pointer-events: none; z-index: 20;
-    display: flex; flex-direction: column; align-items: center;
   }
   .pickup-pin-stack {
+    position: absolute; left: 0; bottom: 0;
+    transform: translate(-50%, 0);
     display: flex; flex-direction: column; align-items: center;
-    transform: translateY(-28px);
     transition: transform 0.12s ease;
+    z-index: 22;
   }
-  .pickup-anchor.lifting .pickup-pin-stack { transform: translateY(-38px); }
+  .pickup-anchor.lifting .pickup-pin-stack { transform: translate(-50%, -10px); }
   .pickup-bubble {
     background: #FFFFFF; color: var(--text);
     font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 7px;
     border: 1px solid #D1D5DB; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-    margin-bottom: -8px;
+    margin-bottom: -8px; white-space: nowrap;
   }
   .pickup-circle-pin {
     width: 24px; height: 24px; border-radius: 50%;
@@ -391,10 +392,14 @@
     position: relative; z-index: 2;
   }
   .pickup-circle-pin::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; }
-  .pickup-car-row {
-    display: flex; align-items: center; gap: 3px;
-    margin-top: 2px;
-    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.25));
+  .pickup-car-layer {
+    position: absolute; left: 0; top: 0;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    transform-origin: center center;
+    display: flex; align-items: center; gap: 2px;
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 21;
   }
 
   /* Bottom Sheets */
@@ -846,22 +851,22 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
       </button>
 
-      <!-- 핀 아래 도로 위 자동차 아이콘 배치 (스크린샷과 동일) -->
+      <!-- 도로 방향·축척에 자동 정렬되는 택시 아이콘 + 수직 탑승 위치 핀 -->
       <div class="pickup-anchor" id="origin-center-pin">
+        <div class="pickup-car-layer" id="pickup-car-layer">
+          <svg width="30" height="15" viewBox="0 0 36 18" fill="none">
+            <rect x="1.5" y="1.5" width="33" height="15" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/>
+            <rect x="9" y="4" width="17" height="10" rx="3.2" fill="#3B82F6"/>
+            <rect x="13" y="5.2" width="8.5" height="7.6" rx="1.8" fill="#E0F2FE"/>
+            <rect x="16.2" y="5.2" width="2.4" height="7.6" fill="#FACC15"/>
+          </svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
         <div class="pickup-pin-stack">
           <div class="pickup-bubble">탑승 위치</div>
           <div class="pickup-circle-pin"></div>
           <div class="pin-stem" style="height:14px;"></div>
           <div class="pin-dot"></div>
-          <div class="pickup-car-row">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="3"><path d="M15 18l-6-6 6-6"/></svg>
-            <svg width="42" height="22" viewBox="0 0 42 22" fill="none">
-              <rect x="2" y="2" width="38" height="18" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
-              <rect x="11" y="5" width="20" height="12" rx="4" fill="#3B82F6"/>
-              <rect x="16" y="6.5" width="9" height="9" rx="2" fill="#E0F2FE"/>
-              <rect x="20" y="6.5" width="3" height="9" fill="#FACC15"/>
-            </svg>
-          </div>
         </div>
       </div>
     </div>
@@ -1027,6 +1032,13 @@
           <button id="btn-clear-kakao-key" type="button" class="btn-white-outline" style="height:44px; padding:0 14px; font-size:13px; white-space:nowrap;">초기화</button>
         </div>
         <div id="kakao-status-text" style="font-size:12px; color:#0B66FF; font-weight:700; margin-top:8px;">현재 지도: 기본 지도 (ArcGIS)</div>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #E5E7EB;">
+          <div style="font-size:13px; font-weight:800; margin-bottom:4px;">카카오 모빌리티 길찾기 REST API 키 (선택)</div>
+          <p style="margin:0 0 8px; font-size:12px; color:#6B7280; line-height:1.45;">
+            미입력 시에도 실제 도로 기반 최적 경로가 자동 표시됩니다. 카카오 내비 경로 API를 직접 쓰려면 REST API 키를 입력하세요.
+          </p>
+          <input id="input-kakao-rest-key" class="settings-input" type="text" placeholder="카카오 REST API 키 입력 (선택)" />
+        </div>
       </div>
 
       <div style="background:#F8FAFC; border:1px solid #E5E7EB; border-radius:14px; padding:16px;">
@@ -1168,13 +1180,16 @@
     { id: "black_res", ico: SVG.black, name: "프리미엄 예약", badgeTime: "30분~2주 뒤 출발", desc: "고급 세단", baseFare: 16500, scheduled: true }
   ];
 
+  const DEFAULT_KAKAO_JS_KEY = "dea3ae27374e646d2e4a11d62bbbd143";
+
   const KEYS = {
     history: "taxi_app_history_v5",
     recentPlaces: "taxi_app_recent_places_v5",
     recentRoutes: "taxi_app_recent_routes_v5",
     homePlace: "taxi_app_home_place_v5",
     workPlace: "taxi_app_work_place_v5",
-    kakaoKey: "taxi_app_kakao_js_key_v5"
+    kakaoKey: "taxi_app_kakao_js_key_v6",
+    kakaoRestKey: "taxi_app_kakao_rest_key_v6"
   };
 
   function loadJSON(key, fallback) {
@@ -1187,7 +1202,11 @@
 
   const state = {
     kakaoReady: false,
-    kakaoKey: loadJSON(KEYS.kakaoKey, ""),
+    kakaoKey: loadJSON(KEYS.kakaoKey, DEFAULT_KAKAO_JS_KEY) || DEFAULT_KAKAO_JS_KEY,
+    kakaoRestKey: loadJSON(KEYS.kakaoRestKey, ""),
+    pickupCarAngle: 0,
+    pickupCarScale: 1,
+    routeInfo: null,
     gps: null,
     origin: { name: "현재 위치", addr: "현재 위치", lat: 37.5665, lng: 126.9780 },
     dest: { name: "서울시청", addr: "서울특별시 중구 세종대로 110", cat: "장소", lat: 37.5665, lng: 126.9780 },
@@ -1247,9 +1266,23 @@
   }
 
   function estimateMetrics() {
-    const refLat = state.gps ? state.gps.lat : state.origin.lat;
-    const refLng = state.gps ? state.gps.lng : state.origin.lng;
-    const km = Math.max(0.5, haversineKm(refLat, refLng, state.dest.lat, state.dest.lng) * 1.25);
+    const oLat = state.origin ? state.origin.lat : (state.gps ? state.gps.lat : 37.5665);
+    const oLng = state.origin ? state.origin.lng : (state.gps ? state.gps.lng : 126.9780);
+    if (
+      state.routeInfo &&
+      Math.abs(state.routeInfo.oLat - oLat) < 0.0005 &&
+      Math.abs(state.routeInfo.oLng - oLng) < 0.0005 &&
+      Math.abs(state.routeInfo.dLat - state.dest.lat) < 0.0005 &&
+      Math.abs(state.routeInfo.dLng - state.dest.lng) < 0.0005
+    ) {
+      const km = Math.max(0.3, state.routeInfo.distanceKm);
+      const mins = Math.max(2, Math.round(state.routeInfo.durationMin));
+      const distFare = state.routeInfo.taxiFare
+        ? Math.max(0, state.routeInfo.taxiFare - 4800)
+        : Math.max(0, Math.round((km - 1.6) * 1000 / 100) * 100);
+      return { km: km.toFixed(2), mins, distFare };
+    }
+    const km = Math.max(0.5, haversineKm(oLat, oLng, state.dest.lat, state.dest.lng) * 1.25);
     const routeBoost = state.routeModeIdx === 1 ? -1 : (state.routeModeIdx === 2 ? 2 : 0);
     const mins = Math.max(4, Math.round(km * 3.5) + 3 + routeBoost);
     const distFare = Math.max(0, Math.round((km - 1.6) * 1000 / 100) * 100);
@@ -1482,8 +1515,146 @@
     );
   }
 
+  /* ==================== ROAD ALIGNMENT & REAL NAVIGATION ROUTING ==================== */
+  let roadAlignReqId = 0;
+  let routeReqId = 0;
+
+  function applyPickupCarTransform() {
+    const carEl = document.getElementById("pickup-car-layer");
+    if (!carEl) return;
+    carEl.style.transform = `translate(-50%, -50%) rotate(${state.pickupCarAngle.toFixed(1)}deg) scale(${state.pickupCarScale.toFixed(2)})`;
+  }
+
+  function updatePickupCarScaleFromMap() {
+    const m = maps.origin;
+    if (!m) return;
+    let scale = 1.0;
+    if (m._isKakao) {
+      const lv = m.getLevel();
+      if (lv <= 1) scale = 1.35;
+      else if (lv === 2) scale = 1.0;
+      else if (lv === 3) scale = 0.72;
+      else if (lv === 4) scale = 0.52;
+      else scale = 0.38;
+    } else {
+      const z = m.getZoom();
+      if (z >= 18) scale = 1.15;
+      else if (z === 17) scale = 0.9;
+      else if (z === 16) scale = 0.68;
+      else if (z === 15) scale = 0.5;
+      else scale = 0.38;
+    }
+    state.pickupCarScale = scale;
+    applyPickupCarTransform();
+  }
+
+  async function alignPickupCarToRoad(lat, lng) {
+    const req = ++roadAlignReqId;
+    const distToDest = haversineKm(lat, lng, state.dest.lat, state.dest.lng);
+    const tLat = distToDest > 0.05 ? state.dest.lat : lat + 0.0012;
+    const tLng = distToDest > 0.05 ? state.dest.lng : lng + 0.0012;
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${tLng},${tLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (req !== roadAlignReqId) return;
+      const coords = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+      if (coords && coords.length >= 2) {
+        const c0 = coords[0];
+        let c1 = coords[1];
+        for (let i = 1; i < coords.length; i++) {
+          const dLon = coords[i][0] - c0[0];
+          const dLat = coords[i][1] - c0[1];
+          if (Math.hypot(dLon, dLat) > 0.00004) {
+            c1 = coords[i];
+            break;
+          }
+        }
+        const dx = (c1[0] - c0[0]) * Math.cos(c0[1] * Math.PI / 180);
+        const dy = c1[1] - c0[1];
+        if (Math.hypot(dx, dy) > 1e-8) {
+          state.pickupCarAngle = Math.atan2(-dy, dx) * 180 / Math.PI;
+          applyPickupCarTransform();
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function fetchOptimalRoute(oLat, oLng, dLat, dLng, routeModeIdx) {
+    // 1) Kakao Mobility Directions API if REST key is configured
+    if (state.kakaoRestKey) {
+      const priority = routeModeIdx === 1 ? "TIME" : (routeModeIdx === 2 ? "DISTANCE" : "RECOMMEND");
+      try {
+        const kUrl = `https://apis-navi.kakaomobility.com/v1/directions?origin=${oLng},${oLat}&destination=${dLng},${dLat}&priority=${priority}`;
+        const kRes = await fetch(kUrl, {
+          headers: { "Authorization": `KakaoAK ${state.kakaoRestKey}` }
+        });
+        if (kRes.ok) {
+          const kData = await kRes.json();
+          const route = kData && kData.routes && kData.routes[0];
+          if (route && route.sections && route.sections.length) {
+            const path = [];
+            route.sections.forEach((sec) => {
+              (sec.roads || []).forEach((rd) => {
+                const v = rd.vertexes || [];
+                for (let i = 0; i < v.length - 1; i += 2) {
+                  path.push([v[i + 1], v[i]]);
+                }
+              });
+            });
+            if (path.length >= 2) {
+              return {
+                oLat, oLng, dLat, dLng, path,
+                distanceKm: (route.summary.distance || 1000) / 1000,
+                durationMin: Math.max(2, (route.summary.duration || 300) / 60),
+                taxiFare: route.summary.fare && route.summary.fare.taxi ? route.summary.fare.taxi : 0,
+                source: "kakao-navi"
+              };
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2) Keyless real road optimal routing (OSRM driving network rendered on KakaoMap Polyline)
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson&alternatives=true`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.routes && data.routes.length) {
+          const picked = data.routes[Math.min(routeModeIdx, data.routes.length - 1)] || data.routes[0];
+          const path = (picked.geometry && picked.geometry.coordinates || []).map((c) => [c[1], c[0]]);
+          if (path.length >= 2) {
+            return {
+              oLat, oLng, dLat, dLng, path,
+              distanceKm: (picked.distance || 1000) / 1000,
+              durationMin: Math.max(2, (picked.duration || 300) / 60),
+              taxiFare: 0,
+              source: "osrm"
+            };
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 3) Offline fallback
+    const offset = routeModeIdx === 1 ? -0.0015 : (routeModeIdx === 2 ? 0.0028 : 0.0014);
+    const mid = [(oLat + dLat) / 2 + offset, (oLng + dLng) / 2 - offset];
+    const km = Math.max(0.5, haversineKm(oLat, oLng, dLat, dLng) * 1.25);
+    return {
+      oLat, oLng, dLat, dLng,
+      path: [[oLat, oLng], mid, [dLat, dLng]],
+      distanceKm: km,
+      durationMin: Math.max(4, Math.round(km * 3.5) + 3),
+      taxiFare: 0,
+      source: "fallback"
+    };
+  }
+
   /* ==================== UNIFIED MAP ADAPTER (KAKAO OR LEAFLET) ==================== */
-  function createMapInstance(elId, lat, lng, zoom, onMoveStart, onMoveEnd) {
+  function createMapInstance(elId, lat, lng, zoom, onMoveStart, onMoveEnd, onZoomChange) {
     const el = document.getElementById(elId);
     el.innerHTML = "";
     if (state.kakaoReady && window.kakao && window.kakao.maps) {
@@ -1500,6 +1671,9 @@
           onMoveEnd(c.getLat(), c.getLng());
         });
       }
+      if (onZoomChange) {
+        window.kakao.maps.event.addListener(kmap, "zoom_changed", onZoomChange);
+      }
       return kmap;
     }
     const lmap = L.map(elId, { zoomControl: false, attributionControl: false }).setView([lat, lng], zoom);
@@ -1512,6 +1686,9 @@
         onMoveEnd(c.lat, c.lng);
       });
     }
+    if (onZoomChange) {
+      lmap.on("zoomend", onZoomChange);
+    }
     return lmap;
   }
 
@@ -1519,20 +1696,32 @@
     const m = maps[mapKey];
     if (!m) return;
     if (m._isKakao) {
-      m.setCenter(new window.kakao.maps.LatLng(lat, lng));
       if (zoom) m.setLevel(Math.max(1, Math.min(14, 19 - zoom)));
+      m.setCenter(new window.kakao.maps.LatLng(lat, lng));
     } else {
-      m.setView([lat, lng], zoom || m.getZoom());
+      m.setView([lat, lng], zoom || m.getZoom(), { animate: false });
     }
   }
 
-  function refreshMapSize(mapKey) {
+  function refreshMapSize(mapKey, targetLat, targetLng, targetZoom) {
     const m = maps[mapKey];
     if (!m) return;
-    setTimeout(() => {
-      if (m._isKakao) m.relayout();
-      else m.invalidateSize();
-    }, 120);
+    const syncCenter = () => {
+      if (m._isKakao) {
+        m.relayout();
+        if (typeof targetLat === "number" && typeof targetLng === "number") {
+          if (targetZoom) m.setLevel(Math.max(1, Math.min(14, 19 - targetZoom)));
+          m.setCenter(new window.kakao.maps.LatLng(targetLat, targetLng));
+        }
+      } else {
+        m.invalidateSize();
+        if (typeof targetLat === "number" && typeof targetLng === "number") {
+          m.setView([targetLat, targetLng], targetZoom || m.getZoom(), { animate: false });
+        }
+      }
+    };
+    requestAnimationFrame(syncCenter);
+    setTimeout(syncCenter, 140);
   }
 
   function showScreen(id) {
@@ -1548,6 +1737,8 @@
     if (id === "screen-history") renderHistory();
     if (id === "screen-my") {
       document.getElementById("input-kakao-key").value = state.kakaoKey || "";
+      const restEl = document.getElementById("input-kakao-rest-key");
+      if (restEl) restEl.value = state.kakaoRestKey || "";
       updateKakaoStatusUI();
       updateShortcutUI();
     }
@@ -1751,7 +1942,7 @@
     updateGpsDot("dest", "destGpsDot");
     document.getElementById("pick-dest-name").textContent = state.dest.name;
     document.getElementById("pick-dest-addr").textContent = state.dest.addr;
-    refreshMapSize("dest");
+    refreshMapSize("dest", state.dest.lat, state.dest.lng, 16);
   }
 
   /* ---------- Screen 4: Place Detail ---------- */
@@ -1771,19 +1962,30 @@
     } else {
       panMapTo("detail", state.dest.lat, state.dest.lng, 16);
     }
+
+    const bluePinHtml = `<div style="display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 6px rgba(11,102,255,0.4));">
+      <svg width="32" height="40" viewBox="0 0 32 40" fill="none">
+        <path d="M16 0C7.16 0 0 7.16 0 16c0 11.2 16 24 16 24s16-12.8 16-24C32 7.16 24.84 0 16 0z" fill="#0B66FF"/>
+        <circle cx="16" cy="15.5" r="6" fill="#FFFFFF"/>
+      </svg>
+    </div>`;
+
     if (maps.detail._isKakao) {
       if (layers.detailMarker) layers.detailMarker.setMap(null);
-      layers.detailMarker = new window.kakao.maps.Marker({
+      layers.detailMarker = new window.kakao.maps.CustomOverlay({
         position: new window.kakao.maps.LatLng(state.dest.lat, state.dest.lng),
+        content: bluePinHtml,
+        xAnchor: 0.5,
+        yAnchor: 1.0,
         map: maps.detail
       });
     } else {
       if (layers.detailMarker) maps.detail.removeLayer(layers.detailMarker);
-      layers.detailMarker = L.circleMarker([state.dest.lat, state.dest.lng], {
-        radius: 10, color: "#FFFFFF", weight: 3, fillColor: "#0B66FF", fillOpacity: 1
+      layers.detailMarker = L.marker([state.dest.lat, state.dest.lng], {
+        icon: L.divIcon({ className: "", html: bluePinHtml, iconSize: [32, 40], iconAnchor: [16, 40] })
       }).addTo(maps.detail);
     }
-    refreshMapSize("detail");
+    refreshMapSize("detail", state.dest.lat, state.dest.lng, 16);
   }
 
   /* ---------- Screen 5: Pick Origin on Map ---------- */
@@ -1794,31 +1996,34 @@
 
     if (!maps.origin) {
       maps.origin = createMapInstance(
-        "map-origin", lat, lng, 16,
+        "map-origin", lat, lng, 17,
         () => pin.classList.add("lifting"),
         async (nLat, nLng) => {
           pin.classList.remove("lifting");
+          updatePickupCarScaleFromMap();
+          alignPickupCarToRoad(nLat, nLng);
           const req = ++reverseReqId;
           const picked = await reverseGeocode(nLat, nLng);
           if (req !== reverseReqId) return;
           state.origin = picked;
-        }
+        },
+        () => updatePickupCarScaleFromMap()
       );
     } else {
-      panMapTo("origin", lat, lng, 16);
+      panMapTo("origin", lat, lng, 17);
     }
     updateGpsDot("origin", "originGpsDot");
+    updatePickupCarScaleFromMap();
+    alignPickupCarToRoad(lat, lng);
     requestGPS({ map: "origin", updateOrigin: true, verbose: false });
-    refreshMapSize("origin");
+    refreshMapSize("origin", lat, lng, 17);
   }
 
   /* ---------- Shared Route Map Renderer (Screens 6 & 7) ---------- */
-  function drawRouteOnMap(mapKey, hostId, layerKey, currentScreenId) {
-    const { mins } = estimateMetrics();
+  async function drawRouteOnMap(mapKey, hostId, layerKey, currentScreenId) {
+    const req = ++routeReqId;
     const o = [state.origin.lat, state.origin.lng];
     const d = [state.dest.lat, state.dest.lng];
-    const offset = state.routeModeIdx === 1 ? -0.0015 : (state.routeModeIdx === 2 ? 0.0028 : 0.0014);
-    const mid = [(o[0] + d[0]) / 2 + offset, (o[1] + d[1]) / 2 - offset];
 
     if (!maps[mapKey]) {
       maps[mapKey] = createMapInstance(hostId, o[0], o[1], 14);
@@ -1833,39 +2038,55 @@
       showScreen("screen-pick-dest");
     };
 
+    const routeData = await fetchOptimalRoute(o[0], o[1], d[0], d[1], state.routeModeIdx);
+    if (req !== routeReqId) return;
+    state.routeInfo = routeData;
+
+    const { mins } = estimateMetrics();
+    if (currentScreenId === "screen-call-options") renderCallOptionsList();
+    if (currentScreenId === "screen-confirm-call") updateConfirmPricingUI();
+
+    const coords = routeData.path && routeData.path.length >= 2 ? routeData.path : [o, d];
+
     if (maps[mapKey]._isKakao) {
       if (layers[layerKey]) layers[layerKey].forEach((obj) => obj.setMap(null));
-      const path = [
-        new window.kakao.maps.LatLng(o[0], o[1]),
-        new window.kakao.maps.LatLng(mid[0], mid[1]),
-        new window.kakao.maps.LatLng(d[0], d[1])
-      ];
-      const poly = new window.kakao.maps.Polyline({
-        path, strokeWeight: 5, strokeColor: "#0B66FF", strokeOpacity: 0.9, map: maps[mapKey]
+      const kPath = coords.map((pt) => new window.kakao.maps.LatLng(pt[0], pt[1]));
+
+      const polyOutline = new window.kakao.maps.Polyline({
+        path: kPath, strokeWeight: 8, strokeColor: "#0042B5", strokeOpacity: 0.9, strokeStyle: "solid", map: maps[mapKey]
+      });
+      const polyInner = new window.kakao.maps.Polyline({
+        path: kPath, strokeWeight: 5, strokeColor: "#1D7BFF", strokeOpacity: 1, strokeStyle: "solid", map: maps[mapKey]
       });
 
       const startEl = document.createElement("div");
       startEl.className = "map-tag-start";
       startEl.textContent = "출발 ›";
       startEl.addEventListener("click", editOriginHandler);
-      const ovStart = new window.kakao.maps.CustomOverlay({ position: path[0], content: startEl, yAnchor: 1.3, map: maps[mapKey] });
+      const ovStart = new window.kakao.maps.CustomOverlay({ position: kPath[0], content: startEl, yAnchor: 1.3, map: maps[mapKey] });
 
       const endEl = document.createElement("div");
       endEl.className = "map-tag-end";
       endEl.innerHTML = `<span class="map-tag-end-l">도착</span><span class="map-tag-end-r">${mins}분 예상 ›</span>`;
       endEl.addEventListener("click", editDestHandler);
-      const ovEnd = new window.kakao.maps.CustomOverlay({ position: path[2], content: endEl, yAnchor: 1.3, map: maps[mapKey] });
+      const ovEnd = new window.kakao.maps.CustomOverlay({ position: kPath[kPath.length - 1], content: endEl, yAnchor: 1.3, map: maps[mapKey] });
 
-      layers[layerKey] = [poly, ovStart, ovEnd];
+      layers[layerKey] = [polyOutline, polyInner, ovStart, ovEnd];
       const bounds = new window.kakao.maps.LatLngBounds();
-      path.forEach((p) => bounds.extend(p));
-      setTimeout(() => { maps[mapKey].relayout(); maps[mapKey].setBounds(bounds, 55, 55, 55, 55); }, 120);
+      kPath.forEach((pt) => bounds.extend(pt));
+      const fitKakao = () => {
+        maps[mapKey].relayout();
+        maps[mapKey].setBounds(bounds, 70, 50, 55, 50);
+      };
+      requestAnimationFrame(fitKakao);
+      setTimeout(fitKakao, 160);
       return;
     }
 
     if (layers[layerKey]) maps[mapKey].removeLayer(layers[layerKey]);
     const group = L.layerGroup().addTo(maps[mapKey]);
-    L.polyline([o, mid, d], { color: "#0B66FF", weight: 5, opacity: 0.9 }).addTo(group);
+    L.polyline(coords, { color: "#0042B5", weight: 8, opacity: 0.85 }).addTo(group);
+    L.polyline(coords, { color: "#1D7BFF", weight: 5, opacity: 1 }).addTo(group);
 
     const startIcon = L.divIcon({
       className: "", html: `<div class="map-tag-start">출발 ›</div>`, iconSize: [58, 28], iconAnchor: [29, 34]
@@ -1874,16 +2095,18 @@
       className: "", html: `<div class="map-tag-end"><span class="map-tag-end-l">도착</span><span class="map-tag-end-r">${mins}분 예상 ›</span></div>`, iconSize: [122, 28], iconAnchor: [61, 34]
     });
 
-    const mStart = L.marker(o, { icon: startIcon }).addTo(group);
+    const mStart = L.marker(coords[0], { icon: startIcon }).addTo(group);
     mStart.on("click", editOriginHandler);
-    const mEnd = L.marker(d, { icon: endIcon }).addTo(group);
+    const mEnd = L.marker(coords[coords.length - 1], { icon: endIcon }).addTo(group);
     mEnd.on("click", editDestHandler);
 
     layers[layerKey] = group;
-    setTimeout(() => {
+    const fitLeaflet = () => {
       maps[mapKey].invalidateSize();
-      maps[mapKey].fitBounds(L.latLngBounds([o, mid, d]), { padding: [55, 55] });
-    }, 120);
+      maps[mapKey].fitBounds(L.latLngBounds(coords), { padding: [55, 55] });
+    };
+    requestAnimationFrame(fitLeaflet);
+    setTimeout(fitLeaflet, 160);
   }
 
   /* ---------- Screen 6: Route & Options ---------- */
@@ -2233,8 +2456,12 @@
   document.getElementById("btn-my-edit-work").addEventListener("click", () => openSearchScreen("work"));
   document.getElementById("btn-save-kakao-key").addEventListener("click", () => {
     const k = document.getElementById("input-kakao-key").value.trim();
+    const restEl = document.getElementById("input-kakao-rest-key");
+    const rk = restEl ? restEl.value.trim() : "";
     state.kakaoKey = k;
+    state.kakaoRestKey = rk;
     saveJSON(KEYS.kakaoKey, k);
+    saveJSON(KEYS.kakaoRestKey, rk);
     Object.keys(maps).forEach((mk) => { maps[mk] = null; });
     if (!k) {
       state.kakaoReady = false;
@@ -2247,13 +2474,16 @@
     });
   });
   document.getElementById("btn-clear-kakao-key").addEventListener("click", () => {
-    state.kakaoKey = "";
-    state.kakaoReady = false;
-    saveJSON(KEYS.kakaoKey, "");
-    document.getElementById("input-kakao-key").value = "";
+    state.kakaoKey = DEFAULT_KAKAO_JS_KEY;
+    state.kakaoRestKey = "";
+    saveJSON(KEYS.kakaoKey, DEFAULT_KAKAO_JS_KEY);
+    saveJSON(KEYS.kakaoRestKey, "");
+    document.getElementById("input-kakao-key").value = DEFAULT_KAKAO_JS_KEY;
+    const restEl = document.getElementById("input-kakao-rest-key");
+    if (restEl) restEl.value = "";
     Object.keys(maps).forEach((mk) => { maps[mk] = null; });
-    updateKakaoStatusUI();
-    showToast("API 키가 초기화되었습니다.");
+    loadKakaoSDK(DEFAULT_KAKAO_JS_KEY, () => updateKakaoStatusUI());
+    showToast("기본 등록 키로 초기화되었습니다.");
   });
 
   // Modals
